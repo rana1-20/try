@@ -1,0 +1,34 @@
+# Override file for local development
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.override.yml up
+
+services:
+  app:
+    # In development, always rebuild
+    build:
+      context: .
+      dockerfile: Dockerfile
+      cache_from: []
+    
+    # Enable all logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Mount source code for live reloading (if using watchdog or similar)
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    
+    # Expose additional ports if needed
+    ports:
+      - "8000:8000"
+    
+    # Set environment for dev
+    environment:
+      DEBUG: "true"
+      LOG_LEVEL: "DEBUG"
+    
+    # Keep container running even if process exits
+    restart: unless-stopped
